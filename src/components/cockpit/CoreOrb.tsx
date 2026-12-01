@@ -2,6 +2,7 @@ import { Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { HyvoStatus } from "@/lib/hyvo/types";
 import { useMicLevel } from "@/hooks/useMicLevel";
+import { SharkVisual } from "@/components/mascot/SharkVisual";
 
 interface CoreOrbProps {
   status: HyvoStatus;

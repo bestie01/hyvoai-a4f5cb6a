@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
+import { clearGuidedSetupProgress } from '@/lib/guided-setup';
 
 const ONBOARDING_KEY = 'hyvo-onboarding-completed';
 const TOUR_KEY = 'hyvo-tour-completed';

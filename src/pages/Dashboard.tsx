@@ -7,7 +7,6 @@ import { DashboardMain } from "@/components/dashboard/DashboardMain";
 import { DashboardRightPanel } from "@/components/dashboard/DashboardRightPanel";
 import { AIPredictiveDashboard } from "@/components/ai/AIPredictiveDashboard";
 import { WelcomeWizard } from "@/components/onboarding/WelcomeWizard";
-import { ProductTour } from "@/components/onboarding/ProductTour";
 import { StreamHealthOverlay } from "@/components/dashboard/StreamHealthOverlay";
 import { GoLivePanel } from "@/components/streaming/GoLivePanel";
 import { StreamCanvasPreview } from "@/components/streaming/StreamCanvasPreview";

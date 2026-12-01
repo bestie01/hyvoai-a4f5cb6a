@@ -21,6 +21,7 @@ interface UsePlatformOAuthReturn {
   connectYouTube: () => Promise<void>;
   disconnectPlatform: (platform: 'twitch' | 'youtube') => Promise<void>;
   refreshConnections: () => Promise<void>;
+  connectionErrors: Record<'twitch' | 'youtube', string | null>;
 }
 
 function makeConnection(platform: string, row: any): PlatformConnection {
