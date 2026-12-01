@@ -22,6 +22,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { TitleBar } from "@/components/desktop/TitleBar";
 import { Analytics } from "@vercel/analytics/react";
 import { RouteSeo } from "@/components/RouteSeo";
+import { MotionConfig } from "framer-motion";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -74,6 +75,9 @@ const isElectron = typeof window !== 'undefined' && (
   navigator.userAgent.includes('Electron')
 );
 const Router = isElectron ? HashRouter : BrowserRouter;
+
+// The OBS browser source must stay a bare, transparent page: no app chrome.
+const isOverlayPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/overlay/');
 
 const VALID_PATHS = [
   '/', '/cockpit', '/download', '/pricing', '/dashboard', '/ready-to-stream', '/studio', '/native',
@@ -179,23 +183,29 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider defaultTheme="dark" storageKey="hyvo-ui-theme">
       <TooltipProvider>
+        <MotionConfig reducedMotion="user">
         <ErrorBoundary>
           <GlobalErrorListener />
           <SkipLink />
-          <TitleBar />
-          <UpdateBanner />
-          <UpdateCenter />
-          <PWAInstallPrompt />
+          {!isOverlayPage && (
+            <>
+              <TitleBar />
+              <UpdateBanner />
+              <UpdateCenter />
+              <PWAInstallPrompt />
+            </>
+          )}
           <Toaster />
           <Sonner />
-          <Router>
+          <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <GlobalHotkeysProvider />
             <DesktopOAuthBridge />
-            <KeyboardShortcutsModal />
+            {!isOverlayPage && <KeyboardShortcutsModal />}
             <AppRoutes />
           </Router>
           <Analytics />
         </ErrorBoundary>
+        </MotionConfig>
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>

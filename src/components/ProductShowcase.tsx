@@ -1,8 +1,24 @@
+import { useEffect, useRef, useState } from "react";
 import { Radio } from "lucide-react";
 import productLoop from "@/assets/product-loop.mp4";
-import productLoopPoster from "@/assets/product-loop-poster.jpg";
+import productLoopPoster from "@/assets/product-loop-poster.webp";
 
 export function ProductShowcase() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  // Only fetch the 4 MB loop once the preview is about to scroll into view.
+  const [load, setLoad] = useState(false);
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el || load) return;
+    if (typeof IntersectionObserver === "undefined") { setLoad(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setLoad(true); io.disconnect(); }
+    }, { rootMargin: "300px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [load]);
+  const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
   return (
     <section className="relative overflow-hidden bg-background py-20 sm:py-28" aria-labelledby="product-showcase-title">
       <div className="container mx-auto px-6">
@@ -17,15 +33,18 @@ export function ProductShowcase() {
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase text-accent sm:text-xs"><Radio className="h-3.5 w-3.5" /> HYVO co-pilot / live preview</div>
             <span className="flex items-center gap-2 text-xs text-success"><span className="h-2 w-2 rounded-full bg-success" /> Systems healthy</span>
           </div>
-          <div className="aspect-video">
+          <div ref={frameRef} className="aspect-video">
             <video
-              src={productLoop}
+              src={load ? productLoop : undefined}
               poster={productLoopPoster}
-              autoPlay
+              autoPlay={!reduceMotion}
+              controls={reduceMotion}
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
+              width={1920}
+              height={1080}
               aria-label="Silent walkthrough: Hyvo hears 'clip that moment', saves a clip of the last 30 seconds and confirms it"
               className="h-full w-full object-cover"
             />

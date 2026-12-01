@@ -101,6 +101,9 @@ export interface QuotaResult {
   message?: string;
 }
 
+/** Fired on window whenever today's AI usage changes, so every view stays in sync. */
+export const AI_QUOTA_EVENT = "hyvo-ai-quota";
+
 const dayKey = () => new Date().toISOString().slice(0, 10);
 const storageKey = (userKey: string) => `hyvo-ai-quota-${userKey}`;
 
@@ -151,6 +154,7 @@ export function consumeAi(userKey: string | null, limits: PlanLimits): QuotaResu
   const nextUsed = used + 1;
   try {
     localStorage.setItem(storageKey(userKey), JSON.stringify({ date: dayKey(), used: nextUsed }));
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(AI_QUOTA_EVENT));
   } catch {
     return {
       ok: false,
@@ -166,4 +170,16 @@ export function consumeAi(userKey: string | null, limits: PlanLimits): QuotaResu
     limit: limits.aiDaily,
     used: nextUsed,
   };
+}
+
+/** Customer-facing limit lines for a plan, derived only from PLAN_LIMITS. */
+export function describePlanLimits(limits: PlanLimits): { ai: string; destinations: string } {
+  const ai = limits.aiDaily === Infinity ? "Unlimited AI actions" : `${limits.aiDaily} AI actions each day`;
+  const enabled = maxEnabledDestinations(limits);
+  const saved = `${limits.maxDestinations} destination${limits.maxDestinations === 1 ? "" : "s"}`;
+  let destinations: string;
+  if (limits.maxDestinations === 1) destinations = "1 streaming destination";
+  else if (enabled === limits.maxDestinations) destinations = `Multistream to up to ${saved} at once`;
+  else destinations = `Save up to ${saved} · stream to ${enabled} at a time`;
+  return { ai, destinations };
 }

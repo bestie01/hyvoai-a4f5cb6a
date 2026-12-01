@@ -27,6 +27,8 @@ export const ParticleSystem = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Decorative only: skip the animation loop for visitors who prefer reduced motion.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -102,6 +104,7 @@ export const ParticleSystem = ({
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className={`absolute inset-0 pointer-events-none ${className}`}
     />
   );

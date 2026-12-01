@@ -25,7 +25,7 @@ const Navigation = () => {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group" aria-label="Hyvo.ai home">
+          <Link to="/" className="flex min-h-11 items-center gap-2 group" aria-label="Hyvo.ai home">
             <motion.span
               className="text-2xl md:text-3xl font-display font-extrabold tracking-tight leading-none"
               whileHover={{ scale: 1.03 }}
@@ -98,7 +98,7 @@ const Navigation = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen}>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen}>
             {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
         </div>

@@ -79,6 +79,36 @@ export const ROUTE_SEO: Record<string, RouteSeoEntry> = {
   },
   "/schedule": { title: "Schedule — Hyvo.ai", description: "Plan upcoming streams.", noindex: true },
   "/growth": { title: "Growth — Hyvo.ai", description: "Grow your audience.", noindex: true },
+  "/cockpit": {
+    title: "Command Center — Hyvo.ai",
+    description: "Hyvo's desktop command center: live telemetry, platform links and voice control.",
+    noindex: true,
+  },
+  "/ready-to-stream": {
+    title: "Ready to Stream — Hyvo.ai",
+    description: "Check your setup before you go live.",
+    noindex: true,
+  },
+  "/subscription-success": {
+    title: "Subscription Confirmed — Hyvo.ai",
+    description: "Your Hyvo plan is active.",
+    noindex: true,
+  },
+  "/overlay/copilot": {
+    title: "Hyvo Overlay",
+    description: "Transparent Hyvo co-pilot overlay for OBS and Streamlabs.",
+    noindex: true,
+  },
+  "/auth/desktop-callback": {
+    title: "Signing you in — Hyvo.ai",
+    description: "Returning you to the Hyvo desktop app.",
+    noindex: true,
+  },
+  "/.lovable/oauth/consent": {
+    title: "Authorize App — Hyvo.ai",
+    description: "Review access requested by a connected app.",
+    noindex: true,
+  },
   "/native": {
     title: "Native Features — Hyvo.ai",
     description: "Mobile and desktop native capabilities.",
@@ -93,7 +123,8 @@ export function resolveRouteSeo(pathname: string): RouteSeoEntry {
     .sort((a, b) => b.length - a.length)[0];
   if (match) return ROUTE_SEO[match];
   return {
-    title: "Hyvo.ai — AI Streaming Assistant",
-    description: "Automate streaming with AI.",
+    title: "Page Not Found — Hyvo.ai",
+    description: "This page doesn't exist. Head back to Hyvo.ai to explore the AI streaming co-pilot.",
+    noindex: true,
   };
 }

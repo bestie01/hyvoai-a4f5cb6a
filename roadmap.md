@@ -12,7 +12,18 @@
 - [x] Verify desktop and mobile rendering of the redesigned landing page (video plays, no console errors, no horizontal overflow on phone).
 
 # Plan limits and shark companion
-- [ ] Display AI and destination limits clearly on pricing.
-- [ ] Enforce daily AI usage and plan destination caps in the app.
-- [ ] Keep the shark companion out of the transparent OBS overlay.
-- [ ] Verify project checks and preview behavior.
+- [x] Display AI and destination limits clearly on pricing, from the limits defined in code.
+- [x] Enforce daily AI usage and plan destination caps everywhere the app uses them, with an upgrade prompt.
+- [x] Keep the shark companion and app chrome out of the transparent OBS overlay.
+- [x] Verify project checks and preview behavior.
+
+# Quality pass
+- [x] Fix console errors and TypeScript/ESLint issues found during checks.
+- [x] Accessibility: alt text, focus, labels, contrast, reduced motion for shark and hero animations.
+- [x] Mobile landing page: no horizontal overflow, adequate tap targets.
+- [x] Unique title/description per route; lazy-load the product video and large images.
+- [x] Site version numbers match package.json and electron/package.json (synced to 2.5.2).
+- [ ] Re-run the Desktop App Release workflow for 2.5.2 so its installers carry 2.5.2 (blocked: user-run workflow).
+
+# Paused
+- [ ] Motion-led website + cockpit upgrade with shark (plan drafted; paused for the quality pass).

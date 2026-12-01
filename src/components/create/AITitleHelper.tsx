@@ -8,6 +8,7 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useAiGate } from "@/hooks/useUpgradePrompt";
 
 const MOODS = ["Hype", "Chill", "Competitive", "Educational"] as const;
 type Mood = typeof MOODS[number];
@@ -24,6 +25,7 @@ export function AITitleHelper({ category, description, onPick }: Props) {
   const [game, setGame] = useState(category);
   const [loading, setLoading] = useState(false);
   const [titles, setTitles] = useState<string[]>([]);
+  const spendAi = useAiGate();
 
   const generate = async () => {
     const seed = (game || category || "").trim();
@@ -31,6 +33,7 @@ export function AITitleHelper({ category, description, onPick }: Props) {
       toast({ title: "Add a category or game first", variant: "destructive" });
       return;
     }
+    if (!spendAi()) return;
     setLoading(true);
     setTitles([]);
     try {
@@ -42,11 +45,12 @@ export function AITitleHelper({ category, description, onPick }: Props) {
         },
       });
       if (error) throw error;
-      const list = Array.isArray((data as any)?.titles) ? (data as any).titles.slice(0, 5) : [];
+      const titlesOut = (data as { titles?: unknown } | null)?.titles;
+      const list = Array.isArray(titlesOut) ? (titlesOut as string[]).slice(0, 5) : [];
       if (!list.length) throw new Error("No suggestions returned");
       setTitles(list);
-    } catch (e: any) {
-      toast({ title: "AI helper unavailable", description: e?.message ?? "Try again in a moment.", variant: "destructive" });
+    } catch (e) {
+      toast({ title: "AI helper unavailable", description: e instanceof Error ? e.message : "Try again in a moment.", variant: "destructive" });
     } finally {
       setLoading(false);
     }

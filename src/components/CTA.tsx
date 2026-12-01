@@ -25,7 +25,7 @@ const CTA = () => {
               <MonitorDown className="h-5 w-5" /> {user ? "Open web studio" : "Try the web app"}
             </Button>
           </div>
-          <button type="button" onClick={() => navigate("/pricing")} className="mt-6 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Compare plans</button>
+          <button type="button" onClick={() => navigate("/pricing")} className="mt-6 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Compare plans</button>
         </motion.div>
       </div>
     </section>

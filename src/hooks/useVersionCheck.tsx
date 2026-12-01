@@ -2,7 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { GITHUB_CONFIG } from '@/lib/constants';
 
-const CURRENT_VERSION = '2.5.1';
+import { APP_VERSION } from '@/lib/app-version';
+
+const CURRENT_VERSION = APP_VERSION;
 const DISMISSED_VERSION_KEY = 'hyvo_dismissed_version';
 
 const isElectron = typeof window !== 'undefined' && (window as any).electronAPI?.isElectron;

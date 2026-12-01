@@ -7,6 +7,7 @@ import {
   PlanTier,
   resolveTier,
   aiQuotaSnapshot,
+  AI_QUOTA_EVENT,
   consumeAi as consumeAiAction,
 } from "@/lib/plan-limits";
 
@@ -20,7 +21,14 @@ export function usePlanLimits() {
   const [used, setUsed] = useState(0);
 
   useEffect(() => {
-    setUsed(aiQuotaSnapshot(user?.id ?? null, limits.aiDaily).used);
+    const sync = () => setUsed(aiQuotaSnapshot(user?.id ?? null, limits.aiDaily).used);
+    sync();
+    window.addEventListener(AI_QUOTA_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(AI_QUOTA_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [user?.id, tier, limits.aiDaily]);
 
   const consumeAi = useCallback(() => {

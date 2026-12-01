@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
-import { canAddDestination, canEnableDestination } from "@/lib/plan-limits";
+import { canAddDestination, canEnableDestination, maxEnabledDestinations } from "@/lib/plan-limits";
+import { useUpgradePrompt } from "@/hooks/useUpgradePrompt";
 
 export interface StreamDestination {
   id: string;
@@ -17,6 +18,7 @@ export interface StreamDestination {
 export function useStreamDestinations() {
   const { toast } = useToast();
   const { limits } = usePlanLimits();
+  const promptUpgrade = useUpgradePrompt();
   const [destinations, setDestinations] = useState<StreamDestination[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,19 +51,22 @@ export function useStreamDestinations() {
       if (!user) { toast({ title: "Sign in required", variant: "destructive" }); return false; }
       const existing = destinations.find((d) => d.platform === platform);
       if (!existing && !canAddDestination(destinations.length, limits)) {
-        toast({
-          title: `${limits.label} destination limit reached`,
-          description: `This plan supports up to ${limits.maxDestinations} saved destination${limits.maxDestinations === 1 ? "" : "s"}. Upgrade to add another.`,
-          variant: "destructive",
-        });
+        promptUpgrade(
+          `${limits.label} destination limit reached`,
+          `This plan supports up to ${limits.maxDestinations} saved destination${limits.maxDestinations === 1 ? "" : "s"}. Upgrade to add another.`,
+        );
         return false;
       }
+      // Keep within the plan's simultaneous-destination cap: a new or disabled
+      // destination is saved switched off when the cap is already in use.
+      const enabledElsewhere = destinations.filter((d) => d.is_enabled && d.id !== existing?.id).length;
+      const canEnable = existing?.is_enabled || canEnableDestination(enabledElsewhere, limits);
       const payload = {
         user_id: user.id,
         platform,
         rtmp_url: rtmpUrl.trim(),
         stream_key: streamKey.trim(),
-        is_enabled: true,
+        is_enabled: Boolean(canEnable),
         updated_at: new Date().toISOString(),
       };
       const { error } = existing
@@ -71,11 +76,18 @@ export function useStreamDestinations() {
         toast({ title: "Could not save destination", description: error.message, variant: "destructive" });
         return false;
       }
-      toast({ title: `${platform} connected` });
+      if (canEnable) {
+        toast({ title: `${platform} connected` });
+      } else {
+        promptUpgrade(
+          `${platform} saved, switched off`,
+          `Your ${limits.label} plan streams to ${maxEnabledDestinations(limits)} destination${maxEnabledDestinations(limits) === 1 ? "" : "s"} at a time. Upgrade to multistream.`,
+        );
+      }
       await refresh();
       return true;
     },
-    [destinations, limits, refresh, toast],
+    [destinations, limits, refresh, toast, promptUpgrade],
   );
 
   const toggle = useCallback(
@@ -87,11 +99,7 @@ export function useStreamDestinations() {
           const available = limits.multiPlatform
             ? `up to ${limits.maxDestinations} destinations at once`
             : "one destination at a time";
-          toast({
-            title: "Upgrade to stream to more destinations",
-            description: `Your ${limits.label} plan supports ${available}.`,
-            variant: "destructive",
-          });
+          promptUpgrade("Upgrade to stream to more destinations", `Your ${limits.label} plan supports ${available}.`);
           return;
         }
       }
@@ -102,7 +110,7 @@ export function useStreamDestinations() {
       if (error) { toast({ title: "Update failed", variant: "destructive" }); return; }
       setDestinations((prev) => prev.map((d) => (d.id === id ? { ...d, is_enabled: enabled } : d)));
     },
-    [destinations, limits, toast],
+    [destinations, limits, toast, promptUpgrade],
   );
 
   const remove = useCallback(
@@ -122,17 +130,14 @@ export function useStreamDestinations() {
       return;
     }
     const activeCount = destinations.filter((d) => d.is_enabled).length;
-    const availableCount = limits.multiPlatform
-      ? limits.maxDestinations - activeCount
-      : 1 - activeCount;
+    const availableCount = maxEnabledDestinations(limits) - activeCount;
     if (targets.length > Math.max(0, availableCount)) {
-      toast({
-        title: "Your plan can't enable all destinations",
-        description: limits.multiPlatform
+      promptUpgrade(
+        "Your plan can't enable all destinations",
+        limits.multiPlatform
           ? `Your ${limits.label} plan supports up to ${limits.maxDestinations} destinations at once.`
           : `Your ${limits.label} plan supports one destination at a time. Upgrade for multistreaming.`,
-        variant: "destructive",
-      });
+      );
       return;
     }
     const { error } = await supabase
@@ -143,9 +148,10 @@ export function useStreamDestinations() {
       toast({ title: "Could not enable destinations", description: error.message, variant: "destructive" });
       return;
     }
-    setDestinations((prev) => prev.map((d) => (d.stream_key ? { ...d, is_enabled: true } : d)));
+    const enabledIds = new Set(targets.map((d) => d.id));
+    setDestinations((prev) => prev.map((d) => (enabledIds.has(d.id) ? { ...d, is_enabled: true } : d)));
     toast({ title: `${targets.length} destination${targets.length > 1 ? "s" : ""} enabled` });
-  }, [destinations, limits, toast]);
+  }, [destinations, limits, toast, promptUpgrade]);
 
   return { destinations, loading, refresh, save, toggle, remove, enableAll };
 }

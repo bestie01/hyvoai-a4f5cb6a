@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
-import shark from "@/assets/hyvo-shark.png";
+import shark from "@/assets/hyvo-shark-256.webp";
 import { MascotEvent, MascotEventType, onMascotEvent } from "@/lib/mascot-events";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 
@@ -50,7 +50,7 @@ export function SharkCompanion() {
         : { y: [0, -4, 0], transition: { duration: 2.6, repeat: Infinity, ease: "easeInOut" as const } };
 
   return (
-    <div className="hyvo-shark fixed bottom-4 left-4 z-40 flex items-end gap-2 print:hidden">
+    <div className="hyvo-shark fixed bottom-4 left-4 z-40 md:left-20 flex items-end gap-2 print:hidden">
       <AnimatePresence>
         {(bubble || open) && (
           <motion.div
@@ -63,7 +63,7 @@ export function SharkCompanion() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1 font-mono text-[10px] uppercase text-accent"><Sparkles className="h-3 w-3" /> Hyvo buddy</span>
-                  <button aria-label="Close" onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="h-3 w-3" /></button>
+                  <button type="button" aria-label="Close shark panel" onClick={() => setOpen(false)} className="rounded p-1 text-muted-foreground hover:text-foreground focus-ring"><X className="h-3 w-3" /></button>
                 </div>
                 <p className="text-foreground">
                   AI actions today:{" "}
@@ -76,7 +76,7 @@ export function SharkCompanion() {
                 )}
               </div>
             ) : (
-              <span className={MOODS[mood].className}>{bubble}</span>
+              <span className={MOODS[mood].className} role="status">{bubble}</span>
             )}
           </motion.div>
         )}
@@ -85,6 +85,7 @@ export function SharkCompanion() {
       <motion.button
         type="button"
         aria-label="Hyvo shark companion"
+        aria-expanded={open}
         animate={moodAnim}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}

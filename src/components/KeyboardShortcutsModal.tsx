@@ -64,10 +64,11 @@ export function KeyboardShortcutsModal() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(true)}
-        className="keyboard-fab fixed bottom-6 left-6 z-50 p-3 rounded-full bg-card border border-border shadow-lg hover:shadow-xl transition-shadow"
+        className="keyboard-fab fixed bottom-6 left-6 z-50 hidden h-11 w-11 items-center justify-center rounded-full bg-card border border-border shadow-lg hover:shadow-xl transition-shadow focus-ring md:flex"
         title="Keyboard Shortcuts (?)"
+        aria-label="Keyboard shortcuts"
       >
-        <Keyboard className="w-5 h-5 text-muted-foreground" />
+        <Keyboard className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
       </motion.button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>

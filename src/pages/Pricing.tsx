@@ -15,6 +15,14 @@ import { PricingCalculator } from "@/components/PricingCalculator";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { ComparisonSlider } from "@/components/ComparisonSlider";
 import { Seo } from "@/components/Seo";
+import { PLAN_LIMITS, describePlanLimits } from "@/lib/plan-limits";
+
+const LIMITS = {
+  free: describePlanLimits(PLAN_LIMITS.free),
+  starter: describePlanLimits(PLAN_LIMITS.starter),
+  pro: describePlanLimits(PLAN_LIMITS.pro),
+  yearone: describePlanLimits(PLAN_LIMITS.yearone),
+};
 
 const FAQ_ITEMS = [
   { q: "Can I change plans anytime?", a: "Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately." },
@@ -54,7 +62,8 @@ const Pricing = () => {
     price: "$5",
     period: "per month",
     description: "Perfect for new streamers getting started",
-    features: ["15 AI actions each day", "1 saved streaming destination", "Basic Stream Analytics", "Standard Audio Controls", "Community Support", "Basic Overlay Templates", "720p Streaming Quality"],
+    limits: LIMITS.starter,
+    features: ["Basic Stream Analytics", "Standard Audio Controls", "Community Support", "Basic Overlay Templates", "720p Streaming Quality"],
     buttonText: "Get Started",
     variant: "outline" as const,
     popular: false,
@@ -65,7 +74,8 @@ const Pricing = () => {
     price: "$15",
     period: "per month",
     description: "For professionals and growing streamers",
-    features: ["60 AI actions each day", "Save up to 3 destinations · stream to 1 at a time", "Advanced Stream Analytics", "Stream Recording & Highlights", "Custom Overlay Templates", "Premium Audio Controls", "Priority Support", "API Access", "Custom Branding Options"],
+    limits: LIMITS.pro,
+    features: ["Advanced Stream Analytics", "Stream Recording & Highlights", "Custom Overlay Templates", "Premium Audio Controls", "Priority Support", "API Access", "Custom Branding Options"],
     buttonText: "Start 14-Day Free Trial",
     variant: "hero" as const,
     popular: true,
@@ -77,7 +87,8 @@ const Pricing = () => {
     price: "$30",
     period: "per year",
     description: "Save 83% with annual billing + exclusive perks",
-    features: ["14-day free trial", "Everything in Pro · unlimited AI and up to 16 destinations", "10 months free (83% savings)", "Priority onboarding call", "Advanced viewer analytics", "Custom workflow automation", "Dedicated account manager", "Early access to new features", "Premium community access"],
+    limits: LIMITS.yearone,
+    features: ["14-day free trial", "Everything in Pro", "10 months free (83% savings)", "Priority onboarding call", "Advanced viewer analytics", "Custom workflow automation", "Dedicated account manager", "Early access to new features", "Premium community access"],
     buttonText: "Start 14-Day Free Trial",
     variant: "secondary" as const,
     popular: false,
@@ -103,13 +114,14 @@ const Pricing = () => {
       createCheckout('yearone');
     }
   };
-  const getButtonText = (plan: any) => {
+  type PlanCard = (typeof plans)[number];
+  const getButtonText = (plan: PlanCard) => {
     if (loading) return "Processing...";
     if (plan.isCurrent) return "Current Plan";
     if (!user) return `Sign up for ${plan.name}`;
     return plan.buttonText;
   };
-  const isButtonDisabled = (plan: any) => {
+  const isButtonDisabled = (plan: PlanCard) => {
     return loading || plan.isCurrent;
   };
   return <PageTransition>
@@ -217,7 +229,7 @@ const Pricing = () => {
                       Most Popular
                     </Badge>}
                   
-                  {(plan as any).hasTrial && !plan.isCurrent && <Badge className="absolute -top-3 left-4 bg-amber-500 text-white shadow-lg">
+                  {"hasTrial" in plan && plan.hasTrial && !plan.isCurrent && <Badge className="absolute -top-3 left-4 bg-amber-500 text-white shadow-lg">
                       <Sparkles className="w-3 h-3 mr-1" />
                       14-Day Trial
                     </Badge>}
@@ -248,6 +260,16 @@ const Pricing = () => {
                   </CardHeader>
                   
                   <CardContent className="space-y-6">
+                    <dl className="grid grid-cols-1 gap-2 rounded-xl border border-primary/25 bg-primary/5 p-4 text-left" aria-label={`${plan.name} plan limits`}>
+                      <div className="flex items-start gap-3">
+                        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <div><dt className="sr-only">AI usage</dt><dd className="text-sm font-semibold text-foreground">{plan.limits.ai}</dd></div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <div><dt className="sr-only">Streaming destinations</dt><dd className="text-sm font-semibold text-foreground">{plan.limits.destinations}</dd></div>
+                      </div>
+                    </dl>
                     <ul className="space-y-4">
                       {plan.features.map((feature, featureIndex) => <motion.li key={feature} className="flex items-start gap-3" initial={{
                       opacity: 0,
@@ -302,7 +324,7 @@ const Pricing = () => {
             <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {[{
                 title: "Basic Streaming",
-                desc: "15 AI actions each day and one saved destination",
+                desc: `${LIMITS.free.ai} and ${LIMITS.free.destinations.toLowerCase()}`,
                 icon: Zap
               }, {
                 title: "Basic Analytics",

@@ -94,6 +94,7 @@
       @keyframes bsS{0%{left:-40%}100%{left:100%}}
     </style>
     <div id="boot-splash"><div class="logo">Hyvo.ai</div><div class="bar"></div></div>
+    <script>if(location.pathname.indexOf("/overlay/")===0){document.body.style.background="transparent";var s=document.getElementById("boot-splash");if(s)s.remove();}</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

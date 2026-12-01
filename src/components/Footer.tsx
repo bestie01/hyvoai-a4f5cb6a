@@ -135,12 +135,12 @@ const Footer = () => {
                 <ul className="space-y-3.5">
                   {links.map((link: { label: string; href: string; external?: boolean }) => <li key={link.label}>
                       {link.external ? (
-                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex min-h-11 items-center gap-2 group sm:min-h-0">
                           <span className="w-0 h-px bg-primary group-hover:w-3 transition-all duration-300" />
                           {link.label}
                         </a>
                       ) : (
-                        <Link to={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                        <Link to={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex min-h-11 items-center gap-2 group sm:min-h-0">
                           <span className="w-0 h-px bg-primary group-hover:w-3 transition-all duration-300" />
                           {link.label}
                         </Link>
@@ -166,7 +166,7 @@ const Footer = () => {
           </FadeIn>
 
           <FadeIn delay={0.5}>
-            <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="sm" asChild className="min-h-11 text-muted-foreground hover:text-foreground">
               <a href="mailto:hello@hyvo.ai" className="flex items-center gap-2">
                 <Mail className="w-4 h-4" />
                 Contact Us

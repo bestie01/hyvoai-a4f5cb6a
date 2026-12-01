@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Download, Mic, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { useGitHubReleases } from "@/hooks/useGitHubReleases";
+import { APP_VERSION } from "@/lib/app-version";
 import { motion } from "framer-motion";
 
 const HERO_JARVIS_URL = "/lovable-uploads/hyvo-jarvis-hero.jpg";
@@ -11,7 +11,6 @@ const HERO_JARVIS_URL = "/lovable-uploads/hyvo-jarvis-hero.jpg";
 const Hero = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { latestVersion } = useGitHubReleases();
 
   return (
     <section className="relative flex min-h-[92dvh] items-center overflow-hidden border-b border-border/30 bg-background">
@@ -23,6 +22,8 @@ const Hero = () => {
           width={1408}
           height={768}
           loading="eager"
+          {...{ fetchpriority: "high" }}
+          decoding="async"
         />
         <div className="absolute inset-0 bg-background/60" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_65%_46%,transparent_5%,hsl(var(--background)/0.72)_72%,hsl(var(--background))_100%)]" />
@@ -47,7 +48,7 @@ const Hero = () => {
               </span>
               Desktop AI co-pilot for live streaming
             </Badge>
-            {latestVersion && <span className="font-mono text-xs text-muted-foreground">v{latestVersion}</span>}
+            <span className="font-mono text-xs text-muted-foreground">v{APP_VERSION}</span>
           </motion.div>
 
           <motion.div

@@ -14,6 +14,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { getDraftStream } from "@/lib/draftStream";
 import { cn } from "@/lib/utils";
+import { useAiGate } from "@/hooks/useUpgradePrompt";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
@@ -75,8 +76,10 @@ function ChatTab() {
   }, [messages]);
   useEffect(() => { inputRef.current?.focus(); }, []);
 
+  const spendAi = useAiGate();
   const sendText = async (text: string) => {
     if (!text.trim() || loading) return;
+    if (!spendAi()) return;
     const next: ChatMsg[] = [...messages, { role: "user", content: text.trim() }];
     setMessages(next); setInput(""); setLoading(true);
     try {
@@ -142,7 +145,7 @@ function ChatTab() {
             className="bg-white/[0.04] border-white/10 rounded-xl"
             disabled={loading}
           />
-          <Button size="icon" onClick={() => sendText(input)} disabled={loading || !input.trim()} className="rounded-xl">
+          <Button size="icon" aria-label="Send message" onClick={() => sendText(input)} disabled={loading || !input.trim()} className="rounded-xl">
             <Send className="w-4 h-4" />
           </Button>
         </div>
@@ -164,8 +167,10 @@ function CommandsTab() {
   const [items, setItems] = useState<ChatCommand[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const spendAi = useAiGate();
 
   const generate = async () => {
+    if (!spendAi()) return;
     setLoading(true);
     try {
       const res = await invoke("commands", ctx);
@@ -222,8 +227,10 @@ function IcebreakersTab() {
   const [items, setItems] = useState<Icebreaker[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const spendAi = useAiGate();
 
   const generate = async () => {
+    if (!spendAi()) return;
     setLoading(true);
     try { const res = await invoke("icebreakers", ctx); setItems(res.icebreakers || []); }
     catch (e: any) { toast({ title: "Error", description: e.message, variant: "destructive" }); }
@@ -240,7 +247,7 @@ function IcebreakersTab() {
         <GlassPanel key={i} variant="subtle" className="p-3 flex items-start gap-2">
           <Badge variant="outline" className="text-[10px] border-white/10 mt-0.5">{it.tag}</Badge>
           <p className="text-sm text-white/85 flex-1">{it.text}</p>
-          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(it.text); toast({ title: "Copied" }); }}>
+          <Button size="icon" variant="ghost" aria-label="Copy talking point" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(it.text); toast({ title: "Copied" }); }}>
             <Copy className="w-3 h-3" />
           </Button>
         </GlassPanel>
@@ -256,8 +263,10 @@ function SocialTab() {
   const [result, setResult] = useState<{ twitter: string; discord: string; hashtags: string[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const spendAi = useAiGate();
 
   const generate = async () => {
+    if (!spendAi()) return;
     setLoading(true);
     try { setResult(await invoke("social", { ...ctx, streamUrl })); }
     catch (e: any) { toast({ title: "Error", description: e.message, variant: "destructive" }); }
@@ -277,13 +286,13 @@ function SocialTab() {
         <div className="space-y-3">
           <GlassPanel variant="subtle" className="p-3">
             <div className="flex items-center justify-between mb-1"><span className="text-xs text-white/60">X / Twitter</span>
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(result.twitter)}><Copy className="w-3 h-3" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Copy X post" className="h-6 w-6" onClick={() => copy(result.twitter)}><Copy className="w-3 h-3" /></Button>
             </div>
             <Textarea readOnly value={result.twitter} className="bg-transparent border-none text-sm resize-none min-h-[70px] focus-visible:ring-0 p-0" />
           </GlassPanel>
           <GlassPanel variant="subtle" className="p-3">
             <div className="flex items-center justify-between mb-1"><span className="text-xs text-white/60">Discord</span>
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(result.discord)}><Copy className="w-3 h-3" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Copy Discord post" className="h-6 w-6" onClick={() => copy(result.discord)}><Copy className="w-3 h-3" /></Button>
             </div>
             <Textarea readOnly value={result.discord} className="bg-transparent border-none text-sm resize-none min-h-[90px] focus-visible:ring-0 p-0" />
           </GlassPanel>
@@ -351,10 +360,10 @@ export function StreamCopilotPanel() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setMinimized((v) => !v)}>
+                  <Button size="icon" variant="ghost" aria-label={minimized ? "Expand copilot" : "Minimize copilot"} className="h-7 w-7" onClick={() => setMinimized((v) => !v)}>
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setOpen(false)}>
+                  <Button size="icon" variant="ghost" aria-label="Close copilot" className="h-7 w-7" onClick={() => setOpen(false)}>
                     <X className="w-4 h-4" />
                   </Button>
                 </div>

@@ -28,6 +28,7 @@ import { useStreamDestinations } from "@/hooks/useStreamDestinations";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { useStreamEventsWatcher } from "@/hooks/useStreamEventsWatcher";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
+import { useUpgradePrompt } from "@/hooks/useUpgradePrompt";
 import { executeHyvoAction, logHyvoEvent } from "@/lib/hyvo/actions";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -68,6 +69,7 @@ export default function Cockpit() {
   const { destinations } = useStreamDestinations();
   const { currentVersion, isDesktop } = useVersionCheck();
   const { limits, remaining, unlimited, consumeAi } = usePlanLimits();
+  const promptUpgrade = useUpgradePrompt();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
@@ -242,7 +244,7 @@ export default function Cockpit() {
       if (AI_COMMANDS.includes(id) && !unlimited) {
         const spend = consumeAi();
         if (!spend.ok) {
-          toast({ title: spend.message ?? "AI limit reached", variant: "destructive" });
+          promptUpgrade("Daily AI limit reached", spend.message);
           setError(spend.message ?? "AI limit reached for today — upgrade to Pro for unlimited AI.");
           setBusy(null);
           return;
@@ -273,7 +275,7 @@ export default function Cockpit() {
         setBusy(null);
       }
     },
-    [busy, live.isLive, navigate, runAction, runCopilot, runGrowth, runSentiment, runTitles, toggleListening, toast, userId, unlimited, consumeAi],
+    [busy, live.isLive, navigate, runAction, runCopilot, runGrowth, runSentiment, runTitles, toggleListening, toast, userId, unlimited, consumeAi, promptUpgrade],
   );
 
   const finishBoot = useCallback(() => {
