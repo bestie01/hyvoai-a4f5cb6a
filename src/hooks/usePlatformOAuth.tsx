@@ -43,6 +43,10 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
   const [twitchConnection, setTwitchConnection] = useState<PlatformConnection | null>(null);
   const [youtubeConnection, setYoutubeConnection] = useState<PlatformConnection | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [connectionErrors, setConnectionErrors] = useState<Record<'twitch' | 'youtube', string | null>>({
+    twitch: null,
+    youtube: null,
+  });
 
   // Persist provider tokens into social_connections after OAuth
   const persistProviderTokens = useCallback(async () => {
@@ -154,14 +158,20 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
 
       setTwitchConnection(twitch ? makeConnection('twitch', twitch) : null);
       setYoutubeConnection(youtube ? makeConnection('youtube', youtube) : null);
+      setConnectionErrors({ twitch: null, youtube: null });
     } catch (error) {
       console.error('Error refreshing connections:', error);
+      setConnectionErrors({
+        twitch: 'Could not refresh the Twitch connection.',
+        youtube: 'Could not refresh the YouTube connection.',
+      });
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   const connectTwitch = useCallback(async () => {
+    setConnectionErrors((errors) => ({ ...errors, twitch: null }));
     try {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -193,11 +203,13 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
       toast({ title: "Redirecting to Twitch", description: "Please authorize Hyvo.ai to access your Twitch account" });
     } catch (error) {
       console.error('Twitch OAuth error:', error);
+      setConnectionErrors((errors) => ({ ...errors, twitch: 'Could not connect to Twitch. Please try again.' }));
       toast({ title: "Connection Failed", description: "Could not connect to Twitch. Please try again.", variant: "destructive" });
     }
   }, [toast]);
 
   const connectYouTube = useCallback(async () => {
+    setConnectionErrors((errors) => ({ ...errors, youtube: null }));
     try {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -238,11 +250,13 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
       toast({ title: "Redirecting to Google", description: "Please authorize Hyvo.ai to access your YouTube account" });
     } catch (error) {
       console.error('YouTube OAuth error:', error);
+      setConnectionErrors((errors) => ({ ...errors, youtube: 'Could not connect to YouTube. Please try again.' }));
       toast({ title: "Connection Failed", description: "Could not connect to YouTube. Please try again.", variant: "destructive" });
     }
   }, [toast]);
 
   const disconnectPlatform = useCallback(async (platform: 'twitch' | 'youtube') => {
+    setConnectionErrors((errors) => ({ ...errors, [platform]: null }));
     setIsLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -258,6 +272,7 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
 
       if (platform === 'twitch') setTwitchConnection(null);
       else setYoutubeConnection(null);
+      setConnectionErrors((errors) => ({ ...errors, [platform]: null }));
 
       toast({
         title: "Disconnected",
@@ -265,6 +280,10 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
       });
     } catch (error) {
       console.error('Disconnect error:', error);
+      setConnectionErrors((errors) => ({
+        ...errors,
+        [platform]: `Could not disconnect ${platform === 'twitch' ? 'Twitch' : 'YouTube'}. Please try again.`,
+      }));
       toast({ title: "Error", description: "Could not disconnect account", variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -276,5 +295,14 @@ export const usePlatformOAuth = (): UsePlatformOAuthReturn => {
     persistProviderTokens().then(() => refreshConnections());
   }, [persistProviderTokens, refreshConnections]);
 
-  return { twitchConnection, youtubeConnection, isLoading, connectTwitch, connectYouTube, disconnectPlatform, refreshConnections };
+  return {
+    twitchConnection,
+    youtubeConnection,
+    isLoading,
+    connectionErrors,
+    connectTwitch,
+    connectYouTube,
+    disconnectPlatform,
+    refreshConnections,
+  };
 };
