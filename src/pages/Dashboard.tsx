@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Activity } from "lucide-react";
+import { Activity, ListChecks } from "lucide-react";
 import { DashboardMain } from "@/components/dashboard/DashboardMain";
 import { DashboardRightPanel } from "@/components/dashboard/DashboardRightPanel";
 import { AIPredictiveDashboard } from "@/components/ai/AIPredictiveDashboard";
-import { WelcomeWizard } from "@/components/onboarding/WelcomeWizard";
-import { ProductTour } from "@/components/onboarding/ProductTour";
+import { GuidedSetup } from "@/components/onboarding/GuidedSetup";
 import { StreamHealthOverlay } from "@/components/dashboard/StreamHealthOverlay";
 import { GoLivePanel } from "@/components/streaming/GoLivePanel";
 import { StreamCanvasPreview } from "@/components/streaming/StreamCanvasPreview";
@@ -15,17 +14,18 @@ import { StreamCopilotPanel } from "@/components/ai/StreamCopilotPanel";
 import { Sparkles } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useToast } from "@/hooks/use-toast";
-import { getDraftStream, clearDraftStream } from "@/lib/draftStream";
+import { getDraftStream, clearDraftStream, type DraftStream } from "@/lib/draftStream";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
-  const { showWelcome, showTour, completeWelcome, completeTour } = useOnboarding();
+  const [guideRequested, setGuideRequested] = useState(false);
+  const { showWelcome, completeWelcome, dismissWelcome } = useOnboarding();
   const location = useLocation();
   const { toast } = useToast();
 
   // Hand-off from /create: if a draft is staged, surface it once.
   useEffect(() => {
-    const fromState = (location.state as any)?.draftStream;
+    const fromState = (location.state as { draftStream?: DraftStream } | null)?.draftStream;
     const draft = fromState ?? getDraftStream();
     if (draft && draft.title) {
       toast({
@@ -41,8 +41,14 @@ const Dashboard = () => {
 
   return (
     <div className="flex gap-6 h-full" data-tour="dashboard">
-      <WelcomeWizard isOpen={showWelcome} onComplete={completeWelcome} />
-      <ProductTour run={showTour} onComplete={completeTour} />
+      <GuidedSetup
+        open={showWelcome || guideRequested}
+        onOpenChange={(open) => {
+          setGuideRequested(open);
+          if (!open) dismissWelcome();
+        }}
+        onComplete={completeWelcome}
+      />
 
       <div className="flex-1 min-w-0">
         <div className="mb-6 flex items-start justify-between gap-4">
@@ -50,7 +56,13 @@ const Dashboard = () => {
             <h1 className="text-3xl font-display font-bold tracking-tight">Ready to Stream</h1>
             <p className="text-white/60 mt-1">Your streaming command center.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button
+              variant="outline" size="sm" className="liquid-glass-button"
+              onClick={() => setGuideRequested(true)}
+            >
+              <ListChecks className="w-4 h-4 mr-2 text-accent" /> Setup guide
+            </Button>
             <Button
               variant="outline" size="sm" className="liquid-glass-button"
               onClick={() => window.dispatchEvent(new Event("hyvo:toggle-copilot"))}

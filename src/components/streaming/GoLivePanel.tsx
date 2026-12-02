@@ -11,6 +11,7 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlatformOAuth } from "@/hooks/usePlatformOAuth";
+import { isConnectionReady } from "@/lib/setup-readiness";
 
 type PlatformResult = { platform: string; ready: boolean; username?: string; error?: string };
 
@@ -58,7 +59,7 @@ export function GoLivePanel() {
       .on("postgres_changes",
         { event: "INSERT", schema: "public", table: "stream_analytics", filter: `stream_id=eq.${streamId}` },
         (payload) => {
-          const row: any = payload.new;
+          const row = payload.new as { viewer_count?: unknown };
           if (typeof row?.viewer_count === "number") setViewers(row.viewer_count);
         },
       )
@@ -66,7 +67,9 @@ export function GoLivePanel() {
     return () => { supabase.removeChannel(ch); };
   }, [status, streamId]);
 
-  const noConnections = !twitchConnection && !youtubeConnection;
+  const twitchReady = isConnectionReady(twitchConnection);
+  const youtubeReady = isConnectionReady(youtubeConnection);
+  const noConnections = !twitchReady && !youtubeReady;
 
   const goLive = async () => {
     if (noConnections) {
@@ -92,9 +95,9 @@ export function GoLivePanel() {
       setStartedAt(Date.now());
       setStatus("live");
       toast({ title: "You're live 🔴", description: "Broadcast started on connected platforms." });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("idle");
-      toast({ title: "Couldn't go live", description: err.message, variant: "destructive" });
+      toast({ title: "Couldn't go live", description: err instanceof Error ? err.message : "The broadcast could not be started.", variant: "destructive" });
     }
   };
 
@@ -106,8 +109,8 @@ export function GoLivePanel() {
       setStartedAt(null);
       setViewers(0);
       toast({ title: "Stream ended" });
-    } catch (err: any) {
-      toast({ title: "Failed to end", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Failed to end", description: err instanceof Error ? err.message : "The broadcast could not be ended.", variant: "destructive" });
     }
   };
 
@@ -120,8 +123,8 @@ export function GoLivePanel() {
       });
       if (error) throw error;
       toast({ title: "Title updated on connected platforms" });
-    } catch (err: any) {
-      toast({ title: "Couldn't update title", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Couldn't update title", description: err instanceof Error ? err.message : "The title could not be updated.", variant: "destructive" });
     } finally {
       setUpdatingTitle(false);
     }
@@ -178,14 +181,14 @@ export function GoLivePanel() {
         <PlatformChip
           icon={<Twitch className="w-4 h-4" />}
           label="Twitch"
-          connected={!!twitchConnection}
+          connected={twitchReady}
           username={twitchConnection?.username ?? undefined}
           onConnect={connectTwitch}
         />
         <PlatformChip
           icon={<Youtube className="w-4 h-4" />}
           label="YouTube"
-          connected={!!youtubeConnection}
+          connected={youtubeReady}
           username={youtubeConnection?.username ?? undefined}
           onConnect={connectYouTube}
         />

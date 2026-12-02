@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { APP_VERSION } from "@/lib/app-version";
 import { motion } from "framer-motion";
+import { SharkVisual } from "@/components/mascot/SharkVisual";
 
 const HERO_JARVIS_URL = "/lovable-uploads/hyvo-jarvis-hero.jpg";
 
@@ -32,6 +33,14 @@ const Hero = () => {
       </div>
 
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border)/0.12)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.12)_1px,transparent_1px)] bg-[size:5rem_5rem] [mask-image:linear-gradient(to_bottom,#000,transparent_88%)]" />
+
+      <div className="pointer-events-none absolute bottom-[8%] right-[5%] z-10 hidden items-end gap-3 xl:flex">
+        <div className="mb-5 max-w-[180px] rounded-2xl rounded-br-sm border border-accent/25 bg-background/70 px-4 py-3 text-sm text-foreground shadow-xl backdrop-blur-2xl">
+          <p className="font-mono text-[10px] uppercase text-accent">Meet your co-pilot</p>
+          <p className="mt-1 text-muted-foreground">A calmer first stream starts here.</p>
+        </div>
+        <SharkVisual size="lg" />
+      </div>
 
       <div className="container relative z-10 mx-auto px-6 pb-16 pt-32">
         <div className="max-w-4xl">

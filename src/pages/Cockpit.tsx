@@ -30,6 +30,7 @@ import { useStreamEventsWatcher } from "@/hooks/useStreamEventsWatcher";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
 import { useUpgradePrompt } from "@/hooks/useUpgradePrompt";
 import { executeHyvoAction, logHyvoEvent } from "@/lib/hyvo/actions";
+import { isConnectionReady } from "@/lib/setup-readiness";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -77,11 +78,11 @@ export default function Cockpit() {
 
   useEffect(() => {
     const platforms: ("twitch" | "youtube")[] = [];
-    if (twitchConnection?.isConnected) platforms.push("twitch");
-    if (youtubeConnection?.isConnected) platforms.push("youtube");
+    if (isConnectionReady(twitchConnection)) platforms.push("twitch");
+    if (isConnectionReady(youtubeConnection)) platforms.push("youtube");
     if (platforms.length) startPolling(platforms, 30_000);
     return () => stopPolling();
-  }, [twitchConnection?.isConnected, youtubeConnection?.isConnected, startPolling, stopPolling]);
+  }, [twitchConnection, youtubeConnection, startPolling, stopPolling]);
 
   const live = useMemo(() => {
     const t = twitchStats;
@@ -104,13 +105,13 @@ export default function Cockpit() {
     destinations.forEach((d) => {
       if (d.is_enabled && d.stream_key) ids.add(d.platform);
     });
-    if (twitchConnection?.isConnected) ids.add("twitch");
-    if (youtubeConnection?.isConnected) ids.add("youtube");
+    if (isConnectionReady(twitchConnection)) ids.add("twitch");
+    if (isConnectionReady(youtubeConnection)) ids.add("youtube");
     const configured = new Set<string>(destinations.map((d) => d.platform));
-    if (twitchConnection?.isConnected) configured.add("twitch");
-    if (youtubeConnection?.isConnected) configured.add("youtube");
+    if (twitchConnection) configured.add("twitch");
+    if (youtubeConnection) configured.add("youtube");
     return { ready: ids.size, total: configured.size };
-  }, [destinations, twitchConnection?.isConnected, youtubeConnection?.isConnected]);
+  }, [destinations, twitchConnection, youtubeConnection]);
 
   const runAction = useCallback(
     async (action: "go_live" | "end_stream" | "clip", id: CommandId) => {
@@ -335,7 +336,7 @@ export default function Cockpit() {
               />
               <VoiceStrip status={status} transcript={transcript} lastReply={lastReply} onAsk={(t) => void ask(t)} />
               {!supported && <p className="text-center text-xs text-muted-foreground">Voice control is unavailable. Type a command instead.</p>}
-              <PlatformNodes twitchConnected={Boolean(twitchConnection?.isConnected)} youtubeConnected={Boolean(youtubeConnection?.isConnected)} onOpenDestinations={() => setDestOpen(true)} />
+              <PlatformNodes twitchConnected={isConnectionReady(twitchConnection)} youtubeConnected={isConnectionReady(youtubeConnection)} onOpenDestinations={() => setDestOpen(true)} />
             </div>
           </section>
           <aside className="order-3 flex min-h-[270px] flex-col gap-3 lg:min-h-0">

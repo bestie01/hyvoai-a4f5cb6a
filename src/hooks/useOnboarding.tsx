@@ -7,84 +7,53 @@ const TOUR_KEY = 'hyvo-tour-completed';
 
 interface OnboardingState {
   showWelcome: boolean;
-  showTour: boolean;
   isFirstVisit: boolean;
 }
 
+/** First-run persistence for the resumable guided setup, not the retired generic tour. */
 export function useOnboarding() {
   const { user } = useAuth();
   const [state, setState] = useState<OnboardingState>({
     showWelcome: false,
-    showTour: false,
     isFirstVisit: false,
   });
 
   useEffect(() => {
     if (!user) {
-      setState({ showWelcome: false, showTour: false, isFirstVisit: false });
+      setState({ showWelcome: false, isFirstVisit: false });
       return;
     }
 
-    const userKey = `${ONBOARDING_KEY}-${user.id}`;
-    const tourKey = `${TOUR_KEY}-${user.id}`;
-    
-    const hasCompletedOnboarding = localStorage.getItem(userKey) === 'true';
-    const hasCompletedTour = localStorage.getItem(tourKey) === 'true';
-    
+    const hasCompletedOnboarding = localStorage.getItem(`${ONBOARDING_KEY}-${user.id}`) === 'true';
     setState({
       showWelcome: !hasCompletedOnboarding,
-      showTour: false,
       isFirstVisit: !hasCompletedOnboarding,
     });
   }, [user]);
 
   const completeWelcome = useCallback(() => {
-    if (user) {
-      const userKey = `${ONBOARDING_KEY}-${user.id}`;
-      localStorage.setItem(userKey, 'true');
-      setState(prev => ({
-        ...prev,
-        showWelcome: false,
-        showTour: true,
-      }));
-    }
+    if (!user) return;
+    localStorage.setItem(`${ONBOARDING_KEY}-${user.id}`, 'true');
+    setState({ showWelcome: false, isFirstVisit: false });
   }, [user]);
 
-  const completeTour = useCallback(() => {
-    if (user) {
-      const tourKey = `${TOUR_KEY}-${user.id}`;
-      localStorage.setItem(tourKey, 'true');
-      setState(prev => ({
-        ...prev,
-        showTour: false,
-        isFirstVisit: false,
-      }));
-    }
-  }, [user]);
+  /** Dismiss for this visit without discarding resumable checklist progress. */
+  const dismissWelcome = useCallback(() => {
+    setState((current) => ({ ...current, showWelcome: false }));
+  }, []);
 
   const resetOnboarding = useCallback(() => {
-    if (user) {
-      const userKey = `${ONBOARDING_KEY}-${user.id}`;
-      const tourKey = `${TOUR_KEY}-${user.id}`;
-      localStorage.removeItem(userKey);
-      localStorage.removeItem(tourKey);
-      setState({
-        showWelcome: true,
-        showTour: false,
-        isFirstVisit: true,
-      });
-    }
+    if (!user) return;
+    localStorage.removeItem(`${ONBOARDING_KEY}-${user.id}`);
+    localStorage.removeItem(`${TOUR_KEY}-${user.id}`);
+    clearGuidedSetupProgress(user.id);
+    setState({ showWelcome: true, isFirstVisit: true });
   }, [user]);
-
-  const startTour = useCallback(() => {
-    setState(prev => ({ ...prev, showTour: true }));
-  }, []);
 
   return {
     ...state,
     completeWelcome,
-    completeTour,
+    dismissWelcome,
     resetOnboarding,
-    startTour,
   };
 }

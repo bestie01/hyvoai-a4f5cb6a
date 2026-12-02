@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { STREAMING_PLATFORMS, getPlatform } from "@/lib/streaming/platforms";
 import { useStreamDestinations } from "@/hooks/useStreamDestinations";
 import { usePlatformOAuth } from "@/hooks/usePlatformOAuth";
+import { isConnectionReady } from "@/lib/setup-readiness";
 
 interface Props {
   open: boolean;
@@ -46,7 +47,7 @@ export function DestinationsDialog({ open, onOpenChange }: Props) {
   };
 
   const oauthState = (id: string) =>
-    id === "twitch" ? Boolean(twitchConnection?.isConnected) : Boolean(youtubeConnection?.isConnected);
+    id === "twitch" ? isConnectionReady(twitchConnection) : isConnectionReady(youtubeConnection);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

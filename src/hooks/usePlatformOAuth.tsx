@@ -24,7 +24,14 @@ interface UsePlatformOAuthReturn {
   connectionErrors: Record<'twitch' | 'youtube', string | null>;
 }
 
-function makeConnection(platform: string, row: any): PlatformConnection {
+interface SocialConnectionRow {
+  token_expires_at: string | null;
+  platform_username: string | null;
+  platform_user_id: string | null;
+  access_token: string;
+}
+
+function makeConnection(platform: string, row: SocialConnectionRow): PlatformConnection {
   const expiresAt = row.token_expires_at ? new Date(row.token_expires_at) : null;
   const needsReconnect = expiresAt ? expiresAt < new Date() : false;
   return {

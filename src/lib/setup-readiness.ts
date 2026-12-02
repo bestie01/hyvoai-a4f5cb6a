@@ -38,3 +38,20 @@ export function hasReadyBroadcastTarget(
     || isConnectionReady(youtube)
     || destinations.some((destination) => destination.is_enabled && Boolean(destination.stream_key?.trim()));
 }
+
+export interface BroadcastReadinessInput {
+  hasTarget: boolean;
+  cameraGranted: boolean;
+  microphoneGranted: boolean;
+  savedSceneCount: number;
+  streamTitle: string;
+}
+
+/** Configuration readiness only; this never asserts that a broadcast is live. */
+export function isBroadcastSetupReady(input: BroadcastReadinessInput) {
+  return input.hasTarget
+    && input.cameraGranted
+    && input.microphoneGranted
+    && input.savedSceneCount > 0
+    && input.streamTitle.trim().length > 0;
+}

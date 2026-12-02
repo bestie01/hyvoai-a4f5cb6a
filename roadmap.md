@@ -4,6 +4,16 @@
 - [x] Wire the OBS overlay route (/overlay/copilot) into the router + cockpit link button.
 - [ ] Verify on desktop with real Twitch/YouTube accounts (blocked: needs the user's signed-in desktop app).
 
+# Hyvo v2.5.3
+- [x] Synchronize package, Electron and displayed app versions to 2.5.3.
+- [x] Replace the generic tour with a resumable first-stream checklist using real account, device, saved-scene, draft and destination state.
+- [x] Distinguish guide completion from broadcast configuration readiness; never imply the checklist started a broadcast.
+- [x] Treat expired Twitch/YouTube tokens as needing reconnection, never as broadcast ready.
+- [x] Add reduced-motion shark guidance and completion animation to setup.
+- [x] Add the shark to the website hero, product preview and cockpit center.
+- [x] Update BUILD_RELEASE.md and RELEASE_GUIDE.md for v2.5.3.
+- [ ] Run the Desktop App Release workflow for 2.5.3 and test the installers/update path (blocked: user-run workflow and installed apps).
+
 # Landing page upgrade
 - [x] Lead with an outcome-focused desktop co-pilot offer and clearer download priority.
 - [x] Add a silent looping desktop product preview (9s seamless loop, status bar above the frame).
@@ -18,12 +28,12 @@
 - [x] Verify project checks and preview behavior.
 
 # Quality pass
-- [x] Fix console errors and TypeScript/ESLint issues found during checks.
+- [x] Fix console errors and TypeScript/ESLint issues found in touched files.
 - [x] Accessibility: alt text, focus, labels, contrast, reduced motion for shark and hero animations.
 - [x] Mobile landing page: no horizontal overflow, adequate tap targets.
 - [x] Unique title/description per route; lazy-load the product video and large images.
-- [x] Site version numbers match package.json and electron/package.json (synced to 2.5.2).
-- [ ] Re-run the Desktop App Release workflow for 2.5.2 so its installers carry 2.5.2 (blocked: user-run workflow).
+- [x] Site version numbers match package.json and electron/package.json (synced to 2.5.3).
+- [ ] Clear the repository-wide legacy ESLint backlog outside the v2.5.3 files (198 existing errors were present before this round).
 
-# Paused
-- [ ] Motion-led website + cockpit upgrade with shark (plan drafted; paused for the quality pass).
+# Motion-led upgrade
+- [x] Add the shark-led motion and visual hierarchy to the website, guided setup and cockpit without changing auth, payments or updater behavior.

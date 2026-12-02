@@ -3,6 +3,7 @@ import {
   getAccountStatus,
   hasConfiguredDestination,
   hasReadyBroadcastTarget,
+  isBroadcastSetupReady,
   isConnectionReady,
 } from "@/lib/setup-readiness";
 
@@ -28,5 +29,20 @@ describe("honest account and broadcast readiness", () => {
 
   it("does not turn an empty key into a configured destination", () => {
     expect(hasConfiguredDestination([{ is_enabled: true, stream_key: "  " }])).toBe(false);
+  });
+
+  it("keeps configuration readiness separate from a live broadcast", () => {
+    const readyInput = {
+      hasTarget: true,
+      cameraGranted: true,
+      microphoneGranted: true,
+      savedSceneCount: 1,
+      streamTitle: "Friday night stream",
+    };
+    expect(isBroadcastSetupReady(readyInput)).toBe(true);
+    expect(isBroadcastSetupReady({ ...readyInput, hasTarget: false })).toBe(false);
+    expect(isBroadcastSetupReady({ ...readyInput, cameraGranted: false })).toBe(false);
+    expect(isBroadcastSetupReady({ ...readyInput, savedSceneCount: 0 })).toBe(false);
+    expect(isBroadcastSetupReady({ ...readyInput, streamTitle: "  " })).toBe(false);
   });
 });

@@ -1,209 +1,95 @@
-# 🚀 GitHub Release Quick Start Guide
+# Hyvo Stream Studio v2.5.3 — Release Guide
 
-## Automated Desktop Builds with Version Tags
+## Release at a glance
 
-This project uses GitHub Actions to automatically build and publish desktop installers when you push a version tag.
+- **Version:** `2.5.3`
+- **Tag:** `v2.5.3`
+- **Workflow:** `Desktop App Release`
+- **Highlights:** resumable shark-led first-stream setup, honest account/device/scene/destination readiness, website and cockpit shark visuals, and transparent OBS overlay behavior.
 
----
+## 1. Version checklist
 
-## How It Works
+Confirm all three sources say `2.5.3`:
 
+```text
+package.json
+ electron/package.json
+src/lib/app-version.ts
 ```
-Push Tag → GitHub Actions → Build Windows/macOS/Linux → Create Release
-```
 
-When you push a tag like `v1.0.0`, GitHub Actions will:
-1. ✅ Build the web assets
-2. ✅ Create Windows `.exe` installer
-3. ✅ Create macOS `.dmg` installer  
-4. ✅ Create Linux `.AppImage` and `.deb` installers
-5. ✅ Upload all installers to GitHub Releases
-6. ✅ Generate release notes automatically
-
----
-
-## Step-by-Step: Creating a Release
-
-### 1. Update Version Numbers
-
-Before creating a release, update version numbers in these files:
+Run the automated consistency check:
 
 ```bash
-# package.json (root)
-{
-  "version": "1.0.0"
-}
-
-# electron/package.json
-{
-  "version": "1.0.0"
-}
+npx vitest run src/test/app-version.test.ts
 ```
 
-### 2. Commit Your Changes
+## 2. Pre-release checks
 
 ```bash
-git add .
-git commit -m "Release v1.0.0 - Your release description"
-git push origin main
+npm install
+oj typecheck -b --noEmit
+npx vitest run
+npm run lint
+npm run build
 ```
 
-### 3. Create and Push a Version Tag
+Review the preview at desktop and mobile sizes. Check the landing page, pricing, first-run guide, returning-user behavior and `/overlay/copilot`. The overlay must remain transparent and free of navigation, update prompts, shortcuts and the shark.
 
-```bash
-# Create a tag (use semantic versioning: vMAJOR.MINOR.PATCH)
-git tag v1.0.0
+Do not include account tokens, stream keys, signing credentials or Supabase secrets in commits, logs or release notes.
 
-# Push the tag to GitHub
-git push origin v1.0.0
+## 3. Run the desktop release
+
+1. Open the repository in GitHub.
+2. Select **Actions**.
+3. Select **Desktop App Release**.
+4. Choose **Run workflow**.
+5. Enter **2.5.3** as the version.
+6. Wait for the Windows, macOS, Linux and release jobs to finish.
+
+The workflow creates or updates the `v2.5.3` GitHub release. Existing assets for that tag are cleaned before upload, and the release action also allows replacement to prevent duplicate-asset failures.
+
+## 4. Expected release assets
+
+- `Hyvo-Stream-Studio-Setup-2.5.3.exe`
+- `Hyvo-Stream-Studio-2.5.3-x64.dmg`
+- `Hyvo-Stream-Studio-2.5.3-arm64.dmg`
+- macOS x64 and arm64 `.zip` files
+- `Hyvo-Stream-Studio-2.5.3.AppImage`
+- `hyvo-stream-studio_2.5.3_amd64.deb`
+- Platform `latest*.yml` update manifests
+
+If any filename differs, rebuild rather than renaming an installer without its update manifest.
+
+## 5. Website and installed-app verification
+
+The download page discovers assets from GitHub Releases automatically. Once `v2.5.3` is published:
+
+1. Refresh the website download page.
+2. Confirm the selected Windows, macOS and Linux downloads point to 2.5.3 assets.
+3. Install each available desktop build and confirm the cockpit displays 2.5.3.
+4. Test system-browser sign-in and the return to the desktop app.
+5. Test updating from the previous release, especially the Windows `.exe` download.
+6. Link real Twitch and YouTube accounts and verify connected, disconnected, error and expired states.
+7. Review camera/microphone permissions, saved scenes, stream details and destinations in the guide.
+8. Start a controlled test broadcast manually from Studio; finishing the guide never starts one.
+
+## 6. Release notes template
+
+```markdown
+## Hyvo Stream Studio 2.5.3
+
+### New
+- Shark-guided, resumable first-stream checklist.
+- Shark companion on the website preview and at the center of the desktop cockpit.
+
+### Improved
+- Real Twitch/YouTube connection, expiration and error states.
+- Honest camera, microphone, saved-scene, stream-detail and destination readiness.
+- Reduced-motion support and a clean transparent OBS overlay.
+
+### Verification
+- Version consistency and readiness unit tests.
+- Desktop and mobile website checks.
+
+Real account linking and broadcast delivery should be validated in the installed app before announcement.
 ```
-
-### 4. Watch the Build
-
-1. Go to your GitHub repository
-2. Click **Actions** tab
-3. Watch the "Build Electron Installers" workflow run
-4. Build takes ~15-20 minutes
-
-### 5. Check the Release
-
-Once complete:
-1. Go to **Releases** in your GitHub repository
-2. Find the new release (e.g., v1.0.0)
-3. Download links are automatically available
-
----
-
-## Version Numbering Guide
-
-Use [Semantic Versioning](https://semver.org/):
-
-| Version | When to Use |
-|---------|-------------|
-| `v1.0.0` | First stable release |
-| `v1.0.1` | Bug fixes only |
-| `v1.1.0` | New features (backward compatible) |
-| `v2.0.0` | Breaking changes |
-| `v1.0.0-beta.1` | Pre-release version |
-
----
-
-## Manual Workflow Trigger
-
-You can also trigger builds manually without creating a tag:
-
-1. Go to **Actions** → **Build Electron Installers**
-2. Click **Run workflow**
-3. Enter version number (e.g., `1.0.0`)
-4. Click **Run workflow**
-
-⚠️ **Note**: Manual triggers create artifacts but not releases.
-
----
-
-## Common Commands
-
-```bash
-# List existing tags
-git tag -l
-
-# Delete a local tag (if you made a mistake)
-git tag -d v1.0.0
-
-# Delete a remote tag
-git push origin --delete v1.0.0
-
-# Create annotated tag with message
-git tag -a v1.0.0 -m "Release 1.0.0 - Major streaming update"
-
-# Push all tags at once
-git push origin --tags
-```
-
----
-
-## Troubleshooting
-
-### Build Failed?
-
-1. Check the **Actions** tab for error logs
-2. Common issues:
-   - Missing dependencies: Ensure `npm ci` works locally
-   - Build errors: Run `npm run build` locally first
-   - Electron issues: Check `electron/package.json` is valid
-
-### Release Not Created?
-
-- Releases are only created for tags starting with `v`
-- Ensure tag format is exactly: `v1.0.0` (not `1.0.0` or `V1.0.0`)
-
-### Want to Re-run a Failed Build?
-
-1. Go to **Actions** → Find the failed workflow
-2. Click **Re-run all jobs**
-
----
-
-## What Gets Built
-
-| Platform | File | Description |
-|----------|------|-------------|
-| Windows | `Hyvo-Stream-Studio-Setup-1.0.0.exe` | NSIS Installer |
-| macOS | `Hyvo-Stream-Studio-1.0.0.dmg` | Disk Image |
-| macOS | `Hyvo-Stream-Studio-1.0.0-mac.zip` | ZIP Archive |
-| Linux | `Hyvo-Stream-Studio-1.0.0.AppImage` | Universal Linux App |
-| Linux | `hyvo-stream-studio_1.0.0_amd64.deb` | Debian Package |
-
----
-
-## Auto-Updates
-
-The app includes auto-update functionality:
-- Checks for updates on app launch
-- Checks every 4 hours while running
-- Users are prompted to restart when updates are available
-
-Auto-updates use GitHub Releases as the update source.
-
----
-
-## Release Checklist
-
-Before pushing a release tag:
-
-- [ ] Test the app thoroughly
-- [ ] Update version in `package.json`
-- [ ] Update version in `electron/package.json`
-- [ ] Update changelog/release notes
-- [ ] Commit all changes
-- [ ] Create and push the version tag
-- [ ] Monitor the build in GitHub Actions
-- [ ] Test downloaded installers
-- [ ] Announce the release
-
----
-
-## Example: Full Release Flow
-
-```bash
-# 1. Make sure you're on main branch with latest changes
-git checkout main
-git pull origin main
-
-# 2. Update versions (edit files manually or use npm)
-npm version patch  # Bumps 1.0.0 → 1.0.1
-
-# 3. Push the commit and tag
-git push origin main
-git push origin v1.0.1
-
-# 4. Done! Check GitHub Actions for build progress
-```
-
----
-
-## Need Help?
-
-- Check [GitHub Actions documentation](https://docs.github.com/en/actions)
-- Check [electron-builder documentation](https://www.electron.build/)
-- Review the workflow file: `.github/workflows/electron-build.yml`
