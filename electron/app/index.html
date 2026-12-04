@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.gpteng.co https://va.vercel-scripts.com https://*.vercel-analytics.com https://*.lovable.app https://*.lovable.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://ai.gateway.lovable.dev https://*.lovable.app https://*.lovable.dev https://*.vercel-analytics.com https://*.vercel-insights.com https://api.github.com; frame-src https://js.stripe.com https://checkout.stripe.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Hyvo.ai — AI Streaming Assistant for YouTube & Twitch</title>
+    <meta name="description" content="Automate streaming with AI. Schedule smarter, engage in real-time, create highlights automatically. The all-in-one tool for YouTube and Twitch streamers.">
+    <meta name="author" content="Hyvo.ai" />
+
+     <!-- PWA Meta Tags -->
+     <meta name="theme-color" content="#0A0A0F" />
+     <meta name="apple-mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+     <meta name="apple-mobile-web-app-title" content="Hyvo.ai" />
+     <link rel="apple-touch-icon" href="./app-icon-1024.png" />
+     <link rel="manifest" href="./manifest.webmanifest" />
+
+    <!-- Google Fonts - Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Open Graph / social fallback (per-route Helmet overrides these for JS crawlers) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hyvoai.lovable.app/" />
+    <meta property="og:title" content="Hyvo.ai — AI Streaming Assistant for YouTube & Twitch" />
+    <meta property="og:description" content="Automate streaming with AI. Schedule smarter, engage in real-time, create highlights automatically.">
+    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/yjmGtEpguxaCwBoK7qWJXQ7PpI03/social-images/social-1760005057349-yes.png">
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@hyvoai" />
+    <meta name="twitter:title" content="Hyvo.ai — AI Streaming Assistant for YouTube & Twitch" />
+    <meta name="twitter:description" content="Automate streaming with AI. Schedule smarter, engage in real-time, create highlights automatically.">
+    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/yjmGtEpguxaCwBoK7qWJXQ7PpI03/social-images/social-1760005057349-yes.png">
+
+    <!-- Structured data: Organization + WebSite -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Hyvo.ai",
+        "url": "https://hyvoai.lovable.app",
+        "logo": "https://hyvoai.lovable.app/app-icon-1024.png",
+        "sameAs": ["https://youtube.com/@hyvoai", "https://github.com/bestie01/hyvoai-a4f5cb6a"]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Hyvo.ai",
+        "url": "https://hyvoai.lovable.app"
+      }
+    </script>
+
+    <!-- Prevent flash of unstyled content with theme -->
+    <script>
+      // Desktop sign-in handoff: the browser has the auth code but the PKCE
+      // verifier lives in the Hyvo desktop app, so forward the code to it.
+      (function() {
+        try {
+          var p = new URLSearchParams(location.search);
+          if (p.get('hyvo_desktop') === '1' && (p.get('code') || p.get('error'))) {
+            p.delete('hyvo_desktop');
+            location.replace('http://127.0.0.1:47829/auth/callback?' + p.toString());
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function() {
+        const theme = localStorage.getItem('hyvo-ui-theme') || 'dark';
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.classList.add(theme === 'system' ? systemTheme : theme);
+      })();
+    </script>
+
+    <link rel="icon" type="image/png" href="./app-icon-1024.png">
+    <script type="module" crossorigin src="./assets/index-CRWs-oH9.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/radix-DwuI9TpU.js">
+    <link rel="modulepreload" crossorigin href="./assets/supabase-Bycl82Wb.js">
+    <link rel="modulepreload" crossorigin href="./assets/charts-BgGoQ9sO.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-vendor-CG4RFBHN.js">
+    <link rel="modulepreload" crossorigin href="./assets/framer-BQc-SYVZ.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BCArQ3VU.css">
+  <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+
+  <body style="margin:0;background:#0A0A0F;">
+    <style>
+      #root{opacity:0;transition:opacity .35s ease}
+      #root.ready{opacity:1}
+      #boot-splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:radial-gradient(circle at 30% 20%,rgba(59,130,246,.18),transparent 60%),radial-gradient(circle at 70% 80%,rgba(34,211,238,.14),transparent 60%),#0A0A0F;color:#fff;font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif;z-index:9999;transition:opacity .4s ease}
+      #boot-splash.hide{opacity:0;pointer-events:none}
+      #boot-splash .logo{font-weight:800;font-size:40px;letter-spacing:-1px;background:linear-gradient(135deg,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;animation:bsP 1.6s ease-in-out infinite}
+      #boot-splash .bar{width:140px;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;position:relative}
+      #boot-splash .bar::before{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#60a5fa,transparent);animation:bsS 1.2s linear infinite}
+      @keyframes bsP{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.98)}}
+      @keyframes bsS{0%{left:-40%}100%{left:100%}}
+    </style>
+    <div id="boot-splash"><div class="logo">Hyvo.ai</div><div class="bar"></div></div>
+    <script>if(location.pathname.indexOf("/overlay/")===0){document.body.style.background="transparent";var s=document.getElementById("boot-splash");if(s)s.remove();}</script>
+    <div id="root"></div>
+  </body>
+</html>

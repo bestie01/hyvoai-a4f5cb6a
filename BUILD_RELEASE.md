@@ -63,7 +63,7 @@ The pinned artifact names are:
 | macOS Intel | `Hyvo-Stream-Studio-2.5.3-x64.dmg` and `.zip` |
 | macOS Apple Silicon | `Hyvo-Stream-Studio-2.5.3-arm64.dmg` and `.zip` |
 | Linux | `Hyvo-Stream-Studio-2.5.3.AppImage` |
-| Linux Debian | `hyvo-stream-studio_2.5.3_amd64.deb` |
+| Linux Debian | `Hyvo-Stream-Studio-2.5.3.deb` |
 
 The Windows update manifest must reference the exact `.exe` filename above. Do not rename only one asset after building; rebuild and keep the installer and update manifest together.
 
@@ -85,7 +85,7 @@ Real Twitch/YouTube authorization and broadcast delivery cannot be verified from
 
 ## 5. Release through GitHub Actions
 
-Use **Actions → Desktop App Release → Run workflow** and enter `2.5.3`. The workflow builds Windows, macOS and Linux, removes stale assets for an existing `v2.5.3` release, uploads the pinned artifacts and creates/updates the GitHub release.
+Use **Actions → Desktop App Release → Run workflow** and enter `2.5.3`. The Windows, macOS and Linux jobs build with `--publish never` and upload artifacts only. After all three succeed, the final job removes stale assets for an existing `v2.5.3` release and publishes the pinned artifacts together, preventing duplicate-asset 422 failures on reruns.
 
 After completion:
 

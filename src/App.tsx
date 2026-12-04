@@ -71,7 +71,7 @@ const queryClient = new QueryClient({
 
 // Robust Electron detection
 const isElectron = typeof window !== 'undefined' && (
-  (window as any).electronAPI?.isElectron === true ||
+  window.electronAPI?.isElectron === true ||
   navigator.userAgent.includes('Electron')
 );
 const Router = isElectron ? HashRouter : BrowserRouter;
@@ -186,7 +186,7 @@ const App = () => (
         <MotionConfig reducedMotion="user">
         <ErrorBoundary>
           <GlobalErrorListener />
-          <SkipLink />
+          {!isOverlayPage && <SkipLink />}
           {!isOverlayPage && (
             <>
               <TitleBar />

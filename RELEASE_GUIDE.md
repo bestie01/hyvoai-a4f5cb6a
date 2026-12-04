@@ -46,7 +46,7 @@ Do not include account tokens, stream keys, signing credentials or Supabase secr
 5. Enter **2.5.3** as the version.
 6. Wait for the Windows, macOS, Linux and release jobs to finish.
 
-The workflow creates or updates the `v2.5.3` GitHub release. Existing assets for that tag are cleaned before upload, and the release action also allows replacement to prevent duplicate-asset failures.
+The workflow creates or updates the `v2.5.3` GitHub release. Platform jobs never publish directly. After their artifacts are collected, existing assets for that tag are cleaned before the single final upload, and the release action also allows replacement to prevent duplicate-asset failures.
 
 ## 4. Expected release assets
 
@@ -55,7 +55,7 @@ The workflow creates or updates the `v2.5.3` GitHub release. Existing assets for
 - `Hyvo-Stream-Studio-2.5.3-arm64.dmg`
 - macOS x64 and arm64 `.zip` files
 - `Hyvo-Stream-Studio-2.5.3.AppImage`
-- `hyvo-stream-studio_2.5.3_amd64.deb`
+- `Hyvo-Stream-Studio-2.5.3.deb`
 - Platform `latest*.yml` update manifests
 
 If any filename differs, rebuild rather than renaming an installer without its update manifest.

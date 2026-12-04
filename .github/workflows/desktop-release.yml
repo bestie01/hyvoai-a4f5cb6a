@@ -50,7 +50,7 @@ jobs:
 
           # Convert true PNG to ICO for Windows/NSIS
           npm install --global png-to-ico
-          png-to-ico electron/app/icons/appIcon.png > electron/app/icons/appIcon.ico
+          npx --yes png-to-ico electron/app/icons/appIcon.png > electron/app/icons/appIcon.ico
 
           echo "Generated icon files:"
           file electron/app/icons/appIcon.png
@@ -75,7 +75,7 @@ jobs:
         
       - name: Build Windows installer
         working-directory: ./electron
-        run: npx electron-builder --win --publish always
+        run: npx electron-builder --win --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -141,7 +141,7 @@ jobs:
 
       - name: Build macOS app
         working-directory: ./electron
-        run: npx electron-builder --mac --publish always
+        run: npx electron-builder --mac --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # For code signing (optional):
@@ -204,7 +204,7 @@ jobs:
 
       - name: Build Linux app
         working-directory: ./electron
-        run: npx electron-builder --linux --publish always
+        run: npx electron-builder --linux --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           

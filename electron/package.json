@@ -35,7 +35,8 @@
     },
     "files": [
       "src/**/*",
-      "app/**/*"
+      "app/**/*",
+      "splash.html"
     ],
     "publish": {
       "provider": "github",
