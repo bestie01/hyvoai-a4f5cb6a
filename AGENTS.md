@@ -6,3 +6,6 @@
 - Plan limit numbers live only in src/lib/plan-limits.ts; pricing copy is derived from them via describePlanLimits so marketing can't drift from enforcement.
 - AI entry points spend from the daily budget through useAiGate/consumeAi before calling an AI function; destination caps are enforced in useStreamDestinations. Limit-reached messages use useUpgradePrompt.
 - /overlay/* renders no app chrome (title bar, update banners, shortcuts, shark) and keeps a transparent background, because it is an OBS browser source.
+- Pin the verified Vite/PWA versions and Vite's Rollup dependency together; reproducible parser/native-binary versions prevent transient module-preload parsing failures without disabling PWA.
+- Desktop release jobs use Node 22 and skip ONNX's server-side CUDA download via root .npmrc; browser inference uses WebGPU/WASM and does not need that Linux GPU archive.
+- Linux release runners install libcrypt1 before packaging and validate both configured artifacts; electron-builder's bundled fpm requires libcrypt.so.1.

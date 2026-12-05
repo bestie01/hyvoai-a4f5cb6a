@@ -18,6 +18,8 @@ npx vitest run src/test/app-version.test.ts
 
 ## 2. Prepare and verify
 
+Use Node.js 22 (the same major version as the release runners). Root `.npmrc` skips ONNX Runtime's optional server-side CUDA download, which otherwise requests a missing Linux GPU archive. Browser inference and CPU binaries remain available. Vite, its Rollup parser and the PWA plugin are pinned to the verified build versions; keep the lockfile synchronized with them.
+
 From the project root:
 
 ```bash
@@ -55,6 +57,16 @@ npm run build:mac
 npm run build:linux
 ```
 
+On Ubuntu, install the Linux packaging prerequisites first:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends libcrypt1 fakeroot rpm
+ldconfig -p | grep 'libcrypt.so.1'
+```
+
+Electron Builder's bundled `fpm` tool needs the legacy `libcrypt.so.1` runtime; installing the development library alone is not a substitute. The workflow checks that both AppImage and Debian artifacts exist and inspects the Debian package before uploading.
+
 The pinned artifact names are:
 
 | Platform | Artifact |
@@ -68,6 +80,18 @@ The pinned artifact names are:
 The Windows update manifest must reference the exact `.exe` filename above. Do not rename only one asset after building; rebuild and keep the installer and update manifest together.
 
 ## 4. Test the installers
+
+### Verification completed for this release fix
+
+- Exact root `npm install && npm run build` passes, including generated PWA service worker and precache.
+- The npm lockfile previously used Rollup 4.62.2 while the Bun lockfile used 4.24.0; both now resolve the verified 4.62.2 parser/native binaries. A regression test checks normal module-preload imports remain evaluation-phase imports.
+- GitHub run #42 on `96d10d8` failed at Linux root dependency installation, not icon generation or packaging. Local reproduction exposed ONNX's missing CUDA archive (404). Detailed GitHub job logs were not publicly accessible, so that exact remote error text remains unconfirmed.
+- Linux icon conversion, Electron installation and `electron-builder --linux --publish never` pass locally with the legacy crypt runtime supplied through Nix (the sandbox is not Ubuntu).
+- Both `Hyvo-Stream-Studio-2.5.3.AppImage` and `Hyvo-Stream-Studio-2.5.3.deb` were produced; `dpkg-deb --info` confirms Debian version 2.5.3 and amd64 architecture.
+- All 33 tests, TypeScript, focused ESLint and actionlint pass. Release upload uses the supported v2 action with `overwrite_files: true`, preserving the existing single-upload replacement behavior.
+- Landing, pricing and overlay checks pass on desktop/mobile without runtime errors or horizontal overflow; the overlay remains transparent and shark/chrome-free.
+
+Dependency audits still report existing vulnerabilities; no broad or breaking audit fix was applied in this focused release round. Windows/macOS passed in run #42 but must be rerun with this commit, and real installed-app behavior remains manual below.
 
 Before publishing, install the artifacts on real machines and verify:
 

@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           
       - name: Install dependencies
@@ -106,7 +106,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           
       - name: Install dependencies
@@ -169,9 +169,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           
+      - name: Install Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcrypt1 fakeroot rpm
+          ldconfig -p | grep 'libcrypt.so.1'
+
       - name: Install dependencies
         run: npm install
         
@@ -207,6 +213,14 @@ jobs:
         run: npx electron-builder --linux --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Linux release artifacts
+        working-directory: ./electron/dist
+        run: |
+          version=$(node -p "require('../package.json').version")
+          test -s "Hyvo-Stream-Studio-${version}.AppImage"
+          test -s "Hyvo-Stream-Studio-${version}.deb"
+          dpkg-deb --info "Hyvo-Stream-Studio-${version}.deb"
           
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
@@ -234,9 +248,9 @@ jobs:
         id: version
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "VERSION=${{ inputs.version }}" >> $GITHUB_OUTPUT
+            echo "VERSION=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
           else
-            echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+            echo "VERSION=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           fi
           
       - name: Clean up existing release assets
@@ -268,14 +282,14 @@ jobs:
             core.info(`Removed ${release.assets.length} existing asset(s).`);
 
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.VERSION }}
           name: Hyvo Stream Studio v${{ steps.version.outputs.VERSION }}
           draft: false
           prerelease: false
           generate_release_notes: true
-          clobber: true
+          overwrite_files: true
           files: |
             release-artifacts/**/*.exe
             release-artifacts/**/*.dmg

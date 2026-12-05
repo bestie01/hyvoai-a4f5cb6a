@@ -25,6 +25,8 @@ npx vitest run src/test/app-version.test.ts
 
 ## 2. Pre-release checks
 
+Use Node.js 22 to match CI. Keep the root `.npmrc` CUDA-download skip setting: Hyvo uses browser inference, not the optional ONNX Linux server GPU archive. The Linux runner installs `libcrypt1`, `fakeroot` and `rpm` before building, then validates both release artifacts. Vite, its Rollup dependency and the PWA plugin are pinned to the verified versions.
+
 ```bash
 npm install
 oj typecheck -b --noEmit

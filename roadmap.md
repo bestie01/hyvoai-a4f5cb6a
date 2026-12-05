@@ -5,6 +5,9 @@
 - [ ] Verify on desktop with real Twitch/YouTube accounts (blocked: needs the user's signed-in desktop app).
 
 # Hyvo v2.5.3
+- [x] Repair the production dependency/build failure and verify the exact root install/build commands, including generated PWA worker.
+- [x] Repair Linux CI dependencies and verify local AppImage and Hyvo-Stream-Studio-2.5.3.deb packaging (Debian metadata confirms version 2.5.3).
+- [x] Run 33 regression tests, TypeScript, focused lint and actionlint; prepare the verified source-only release commit.
 - [x] Synchronize package, Electron and displayed app versions to 2.5.3.
 - [x] Replace the generic tour with a resumable first-stream checklist using real account, device, saved-scene, draft and destination state.
 - [x] Distinguish guide completion from broadcast configuration readiness; never imply the checklist started a broadcast.
