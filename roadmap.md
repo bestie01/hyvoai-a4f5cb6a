@@ -40,3 +40,10 @@
 
 # Motion-led upgrade
 - [x] Add the shark-led motion and visual hierarchy to the website, guided setup and cockpit without changing auth, payments or updater behavior.
+
+# Paddle checkout migration
+- [ ] Add Paddle-only subscription storage and RLS without changing existing Stripe subscriber records.
+- [ ] Add authenticated Paddle hosted checkout and signature-verified, ordered webhook updates.
+- [ ] Route eligible new upgrades through Paddle and preserve Stripe billing management for active Stripe subscribers.
+- [ ] Add focused plan mapping, provider separation, and webhook validation tests; run build, typecheck, and touched-file lint.
+- [ ] Configure Paddle credentials, webhook destination, and plan price IDs securely; verify test checkout and webhook round trip (blocked until credentials/catalog setup).

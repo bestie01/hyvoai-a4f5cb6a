@@ -9,3 +9,4 @@
 - Pin the verified Vite/PWA versions and Vite's Rollup dependency together; reproducible parser/native-binary versions prevent transient module-preload parsing failures without disabling PWA.
 - Desktop release jobs use Node 22 and skip ONNX's server-side CUDA download via root .npmrc; browser inference uses WebGPU/WASM and does not need that Linux GPU archive.
 - Linux release runners install libcrypt1 before packaging and validate both configured artifacts; electron-builder's bundled fpm requires libcrypt.so.1.
+- Paddle billing state belongs in a separate provider-specific subscription table, so Paddle webhooks cannot overwrite legacy Stripe subscribers.
